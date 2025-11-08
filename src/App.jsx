@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import './App.css'
 import { initialProducts } from './data/initialProducts'
-import { mapSupabaseProduct, supabase } from './lib/supabaseClient'
+import {
+  PRODUCT_BUCKET,
+  mapSupabaseProduct,
+  supabase,
+} from './lib/supabaseClient'
 
 const formatCurrency = (value) =>
   value.toLocaleString('es-AR', {
@@ -12,6 +16,9 @@ const formatCurrency = (value) =>
 
 const placeholderImage =
   'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=900&q=80'
+
+const themeOptions = ['normal', 'navidad', 'primavera']
+const ADMIN_PASSWORD = 'ornella28'
 
 const hydrateProduct = (product) => ({
   ...product,
@@ -47,6 +54,7 @@ function App() {
   const [cart, setCart] = useState({})
   const [adminMode, setAdminMode] = useState(false)
   const [adminStatus, setAdminStatus] = useState('')
+  const [theme, setTheme] = useState('normal')
   const [draftProduct, setDraftProduct] = useState({
     name: '',
     type: 'Lona',
@@ -54,8 +62,22 @@ function App() {
     price: '',
     description: '',
     badge: '',
-    image: '',
   })
+  const [draftFile, setDraftFile] = useState(null)
+  const [adminUnlocked, setAdminUnlocked] = useState(false)
+  const [showPasswordField, setShowPasswordField] = useState(false)
+  const [passwordInput, setPasswordInput] = useState('')
+  const [passwordError, setPasswordError] = useState('')
+
+  useEffect(() => {
+    document.body.dataset.theme = theme
+  }, [theme])
+
+  useEffect(() => {
+    return () => {
+      delete document.body.dataset.theme
+    }
+  }, [])
 
   useEffect(() => {
     if (!supabase) return
@@ -164,12 +186,47 @@ function App() {
       return
     }
 
+    if (!draftFile) {
+      setAdminStatus('Necesitás subir una imagen para el producto.')
+      return
+    }
+
+    let imageUrl = ''
+
+    if (supabase && draftFile) {
+      setAdminStatus('Subiendo imagen a Supabase...')
+      const uniquePath = `${Date.now()}-${draftFile.name}`
+      const { error: uploadError } = await supabase.storage
+        .from(PRODUCT_BUCKET)
+        .upload(uniquePath, draftFile, {
+          contentType: draftFile.type,
+          upsert: true,
+        })
+
+      if (uploadError) {
+        setAdminStatus('No se pudo subir la imagen. Revisá el bucket y permisos.')
+        return
+      }
+
+      const { data: publicData } = supabase.storage
+        .from(PRODUCT_BUCKET)
+        .getPublicUrl(uniquePath)
+
+      imageUrl = publicData?.publicUrl ?? imageUrl
+    } else if (draftFile && !supabase) {
+      setAdminStatus(
+        'Supabase no está configurado; completá las variables VITE_SUPABASE_* para subir imágenes.',
+      )
+      return
+    }
+
     const newProduct = hydrateProduct({
       ...draftProduct,
       id: `custom-${Date.now()}`,
       price: priceValue,
       description: draftProduct.description || 'Producto personalizado Aryes.',
       badge: draftProduct.badge || 'Nuevo',
+      image: imageUrl,
     })
 
     if (supabase) {
@@ -207,8 +264,8 @@ function App() {
       price: '',
       description: '',
       badge: '',
-      image: '',
     })
+    setDraftFile(null)
   }
 
   const removeProduct = async (id) => {
@@ -227,12 +284,40 @@ function App() {
     setProducts((prev) => prev.filter((product) => product.id !== id))
   }
 
+  const requestAdminAccess = () => {
+    if (adminUnlocked) {
+      setAdminMode((prev) => !prev)
+    } else {
+      setShowPasswordField(true)
+      setPasswordError('')
+    }
+  }
+
+  const handlePasswordSubmit = (event) => {
+    event.preventDefault()
+    if (passwordInput === ADMIN_PASSWORD) {
+      setAdminUnlocked(true)
+      setAdminMode(true)
+      setShowPasswordField(false)
+      setPasswordInput('')
+      setPasswordError('')
+    } else {
+      setPasswordError('Contraseña incorrecta.')
+    }
+  }
+
+  const cancelPasswordPrompt = () => {
+    setShowPasswordField(false)
+    setPasswordInput('')
+    setPasswordError('')
+  }
+
   return (
-    <div className="page">
+    <div className={`page theme-${theme}`}>
       <header className="hero">
         <p className="hero-chip">Aryes · Lonas + Manteles a medida</p>
         <h1>
-          äryes
+          Aryes Textil Studio
           <span>Protegé y vestí tus espacios con texturas suaves.</span>
         </h1>
         <p className="hero-text">
@@ -254,6 +339,22 @@ function App() {
               </span>
             </div>
             {adminStatus && <p className="admin-status">{adminStatus}</p>}
+          </div>
+
+          <div className="theme-switcher">
+            <p>Estilo del sitio</p>
+            <div>
+              {themeOptions.map((option) => (
+                <button
+                  type="button"
+                  key={option}
+                  className={option === theme ? 'active' : ''}
+                  onClick={() => setTheme(option)}
+                >
+                  {option.charAt(0).toUpperCase() + option.slice(1)}
+                </button>
+              ))}
+            </div>
           </div>
 
           <form className="admin-form" onSubmit={handleAddProduct}>
@@ -309,14 +410,11 @@ function App() {
               </label>
             </div>
             <label>
-              URL de imagen
+              Archivo de imagen
               <input
-                type="url"
-                value={draftProduct.image}
-                onChange={(event) =>
-                  handleDraftChange('image', event.target.value)
-                }
-                placeholder="https://tu-imagen.jpg"
+                type="file"
+                accept="image/*"
+                onChange={(event) => setDraftFile(event.target.files?.[0] ?? null)}
               />
             </label>
             <label>
@@ -506,10 +604,29 @@ function App() {
         <div>
           <strong>Equipo Aryes</strong>
           <span>Modo interno. Activalo solo para editar el catálogo.</span>
+          {adminUnlocked && <em className="admin-auth-badge">Acceso otorgado</em>}
         </div>
-        <button onClick={() => setAdminMode((prev) => !prev)}>
-          {adminMode ? 'Ocultar modo admin' : 'Modo admin'}
-        </button>
+        <div className="admin-toggle-actions">
+          {showPasswordField && !adminUnlocked ? (
+            <form className="admin-password" onSubmit={handlePasswordSubmit}>
+              <input
+                type="password"
+                value={passwordInput}
+                placeholder="Contraseña"
+                onChange={(event) => setPasswordInput(event.target.value)}
+              />
+              <button type="submit">Entrar</button>
+              <button type="button" onClick={cancelPasswordPrompt}>
+                Cancelar
+              </button>
+              {passwordError && <span className="password-error">{passwordError}</span>}
+            </form>
+          ) : (
+            <button onClick={requestAdminAccess}>
+              {adminMode ? 'Ocultar modo admin' : 'Modo admin'}
+            </button>
+          )}
+        </div>
       </footer>
     </div>
   )

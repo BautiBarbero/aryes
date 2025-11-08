@@ -23,6 +23,16 @@ body {
   background: radial-gradient(circle at top, rgba(226, 204, 255, 0.7), transparent 45%), #f9f4ff;
 }
 
+body[data-theme='navidad'] {
+  background: radial-gradient(circle at top, rgba(255, 204, 204, 0.65), transparent 45%),
+    #f8e7e7;
+}
+
+body[data-theme='primavera'] {
+  background: radial-gradient(circle at top, rgba(198, 255, 225, 0.7), transparent 45%),
+    #f1fff6;
+}
+
 #root {
   min-height: 100vh;
 }

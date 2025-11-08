@@ -2,6 +2,7 @@
   max-width: 1200px;
   margin: 0 auto;
   padding: 3rem 1.5rem 4rem;
+  transition: background 0.3s ease;
 }
 
 .hero {
@@ -91,6 +92,45 @@
   color: #49245f;
   font-size: 0.9rem;
   font-weight: 600;
+}
+
+.theme-switcher {
+  border: 1px dashed rgba(112, 64, 143, 0.35);
+  border-radius: 20px;
+  padding: 1rem 1.2rem;
+  background: #fbf7ff;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.theme-switcher p {
+  margin: 0;
+  font-weight: 600;
+  color: #4f2666;
+}
+
+.theme-switcher div {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.theme-switcher button {
+  border: none;
+  border-radius: 999px;
+  padding: 0.45rem 1.2rem;
+  background: rgba(112, 64, 143, 0.12);
+  color: #4f2666;
+  font-weight: 600;
+  text-transform: capitalize;
+  cursor: pointer;
+}
+
+.theme-switcher button.active {
+  background: #4f2666;
+  color: #fff;
+  box-shadow: 0 10px 20px rgba(79, 38, 102, 0.35);
 }
 
 .admin-form {
@@ -501,7 +541,23 @@
   color: #7a6a8b;
 }
 
-.admin-toggle button {
+.admin-auth-badge {
+  display: inline-block;
+  margin-top: 0.35rem;
+  font-style: normal;
+  font-size: 0.85rem;
+  color: #23a25d;
+  font-weight: 600;
+}
+
+.admin-toggle-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.admin-toggle button,
+.admin-password button {
   border: none;
   border-radius: 999px;
   background: #432058;
@@ -514,6 +570,95 @@
 
 .admin-toggle button:hover {
   opacity: 0.9;
+}
+
+.admin-password {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.admin-password input {
+  border: 1px solid rgba(109, 73, 133, 0.3);
+  border-radius: 999px;
+  padding: 0.45rem 0.9rem;
+  font-family: inherit;
+}
+
+.admin-password button[type='button'] {
+  background: rgba(68, 32, 88, 0.12);
+  color: #432058;
+}
+
+.password-error {
+  width: 100%;
+  color: #c64646;
+  font-size: 0.85rem;
+}
+
+.page.theme-navidad .hero {
+  background: linear-gradient(135deg, rgba(220, 70, 70, 0.85), rgba(18, 82, 44, 0.85));
+  color: #2c1614;
+}
+
+.page.theme-navidad .hero h1 span,
+.page.theme-navidad .hero-text {
+  color: #3a1b1b;
+}
+
+.page.theme-navidad .hero-chip {
+  color: #f8f1e0;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.page.theme-navidad .product-add-btn {
+  background: #d62828;
+  box-shadow: 0 12px 18px rgba(214, 40, 40, 0.4);
+}
+
+.page.theme-navidad .admin-actions button,
+.page.theme-navidad .admin-toggle button {
+  background: #0f6b3c;
+  box-shadow: 0 18px 35px rgba(15, 107, 60, 0.35);
+}
+
+.page.theme-navidad .filters,
+.page.theme-navidad .cart,
+.page.theme-navidad .admin-panel {
+  box-shadow: 0 25px 45px rgba(70, 37, 37, 0.15);
+}
+
+.page.theme-primavera .hero {
+  background: linear-gradient(135deg, rgba(192, 249, 213, 0.9), rgba(255, 214, 242, 0.9));
+  color: #1f3d2f;
+}
+
+.page.theme-primavera .hero h1 span,
+.page.theme-primavera .hero-text {
+  color: #2b4a3c;
+}
+
+.page.theme-primavera .hero-chip {
+  color: #2b5d4b;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.page.theme-primavera .product-add-btn {
+  background: #56c58c;
+  box-shadow: 0 12px 18px rgba(86, 197, 140, 0.4);
+}
+
+.page.theme-primavera .admin-actions button,
+.page.theme-primavera .admin-toggle button {
+  background: #f07bb3;
+  box-shadow: 0 18px 35px rgba(240, 123, 179, 0.35);
+}
+
+.page.theme-primavera .filters,
+.page.theme-primavera .cart,
+.page.theme-primavera .admin-panel {
+  box-shadow: 0 25px 45px rgba(58, 95, 82, 0.12);
 }
 
 @media (max-width: 960px) {
@@ -550,10 +695,6 @@
   .product-footer {
     flex-direction: column;
     align-items: flex-start;
-  }
-
-  .product-card button {
-    width: 100%;
   }
 
   .admin-toggle {
